@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Weather App</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+  body {
+    font-family: Arial;
+    text-align: center;
+    background: linear-gradient(to right, #667eea, #764ba2);
+    color: white;
+    padding: 30px;
+  }
+
+  .box {
+    background: rgba(255,255,255,0.2);
+    padding: 20px;
+    border-radius: 15px;
+    width: 320px;
+    margin: auto;
+  }
+
+  input, button {
+    padding: 10px;
+    margin: 5px;
+    border-radius: 10px;
+    border: none;
+  }
+
+  canvas {
+    margin-top: 15px;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="box">
+  <h2>🌦 Weather App</h2>
+
+  <input type="text" id="city" placeholder="Enter city">
+  <br>
+  <button onclick="getWeather()">Search</button>
+
+  <div id="weather"></div>
+  <canvas id="chart"></canvas>
+</div>
+
+<script>
+const apiKey = "4b374d910fef6db3492705d6fb349b59"; //
+
+let chart;
+
+function getWeather() {
+  const city = document.getElementById("city").value;
+
+  // Current weather
+  fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`)
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById("weather").innerHTML = `
+        <h3>${data.name}</h3>
+        <p>🌡 ${data.main.temp}°C</p>
+        <p>${data.weather[0].description}</p>
+      `;
+
+      // Forecast
+      return fetch(`https://api.openweathermap.org/data/2.5/forecast?q=${city}&appid=${apiKey}&units=metric`);
+    })
+    .then(res => res.json())
+    .then(data => {
+      const temps = data.list.slice(0,8).map(i => i.main.temp);
+      const labels = data.list.slice(0,8).map(i => i.dt_txt.split(" ")[1]);
+
+      if(chart) chart.destroy();
+
+      chart = new Chart(document.getElementById("chart"), {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: "Temp °C",
+            data: temps
+          }]
+        }
+      });
+    })
+    .catch(() => {
+      document.getElementById("weather").innerHTML = "❌ Error fetching data";
+    });
+}
+</script>
+
+</body>
+</html>
